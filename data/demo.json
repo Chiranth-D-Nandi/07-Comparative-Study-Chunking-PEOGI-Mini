@@ -1,0 +1,309 @@
+{
+  "name": "Hand-authored campus and laboratory demonstration",
+  "kind": "synthetic_demo",
+  "label_note": "Synthetic, author-written queries and sentence evidence for software demonstration only.",
+  "documents": [
+    {
+      "id": "library",
+      "title": "Library policy",
+      "text": "The campus library opens at eight in the morning on weekdays. Undergraduate students may borrow six books for fourteen days. Students can renew a loan twice when no other reader has reserved the book. Reference books remain inside the library and cannot be borrowed overnight. The quiet reading room is on the second floor beside the history collection. Group discussions are permitted only in the meeting rooms on the ground floor.\n\nA lost library card must be reported at the circulation desk before a replacement is issued. Digital journals are available through the campus network using a student account. The library keeps returned books on a separate trolley until staff finish checking their condition. Students with outstanding fines may read in the building but cannot take new books home. The weekend schedule differs from the weekday schedule during examination periods. A booking is required for a meeting room and each booking lasts at most two hours."
+    },
+    {
+      "id": "battery",
+      "title": "Battery experiment",
+      "text": "The laboratory compared rechargeable cells using an identical charging procedure. Each battery was charged at a constant current of two amperes. The chamber temperature remained at twenty five degrees Celsius during each trial. Researchers stopped discharge when the cell voltage reached three volts. The team recorded the voltage every ten seconds using a calibrated meter. Before each experiment the cells rested for thirty minutes on an insulated tray.\n\nThe control group used fresh cells from the same manufacturing batch. A separate experiment varied temperature while keeping the discharge current constant. Data from cells with visible damage were excluded before the trial started. All measurements were stored with the cell identifier and the instrument calibration date. Researchers repeated the procedure on three separate days to check instrument stability. The report distinguishes measured capacity from the nominal capacity printed on the label."
+    },
+    {
+      "id": "water",
+      "title": "Water treatment",
+      "text": "The treatment plant receives raw water from a reservoir north of the town. Coagulation removes suspended particles before the water enters the sand filters. The sand filters are inspected every Monday by the maintenance team. The final disinfection stage uses ultraviolet light instead of adding chlorine. A sensor measures turbidity at the inlet and outlet of each filter. Operators divert water to a holding tank when the outlet turbidity exceeds the operating threshold.\n\nThe holding tank prevents water from entering the distribution network before the next inspection. Reservoir water quality changes after heavy rain because surface runoff carries extra sediment. Maintenance staff record filter cleaning times in a log kept beside the control room. A backup pump can supply the filters while the primary pump is being repaired. The annual report describes plant capacity and seasonal changes in household demand. Water samples for laboratory analysis are collected in sterile containers at the final outlet."
+    },
+    {
+      "id": "rail",
+      "title": "Rail service",
+      "text": "The regional railway connects the coastal terminal to the inland university town. The first train leaves the coastal terminal at six thirty in the morning. Passengers must cancel reserved tickets at least four hours before departure to receive a refund. Bicycles are allowed only in the rear carriage during off peak services. Children below five years travel free when they do not occupy a separate seat. The station information desk provides printed maps of connecting bus routes.\n\nA passenger who loses a ticket must show identification at the booking office. Train frequency increases on weekday mornings when students travel to the university. Maintenance work can change platform assignments and the public address system announces those changes. The railway recommends arriving early when travelling with bulky luggage. Reserved seating is available in the middle carriages and the conductor checks reservations after departure. The timetable lists arrival and departure times separately for each intermediate station."
+    },
+    {
+      "id": "garden",
+      "title": "Campus garden",
+      "text": "The campus garden maintains separate beds for vegetables and native flowering plants. The irrigation controller waters the vegetable beds at five in the morning. Gardeners add compost to the soil at the beginning of each planting season. Rainwater is stored in a covered tank with a capacity of three thousand litres. The native plant section receives no artificial fertilizer during the observation period. Volunteers record plant height every Friday using the same measuring scale.\n\nA shaded nursery protects newly planted seedlings until their roots become established. Paths between the beds allow volunteers to inspect plants without compacting the growing soil. The compost area accepts leaves and vegetable waste but excludes plastic packaging. A mesh fence surrounds the vegetable beds to reduce damage from small animals. The garden coordinator stores observation sheets in the greenhouse office. The planting calendar follows the local rainy season rather than the academic examination schedule."
+    },
+    {
+      "id": "network",
+      "title": "Campus network",
+      "text": "The campus network provides wireless access in classrooms and student residences. Guest wireless passwords expire after twenty four hours. The network team performs scheduled maintenance on Sunday between two and four in the morning. Students must use their university account to access the research computing cluster. The help desk assigns each reported network fault a unique tracking number. Wired connections remain available in the computer laboratory when wireless equipment is being replaced.\n\nThe network monitoring system measures link availability without recording the contents of private messages. A separate administrative network connects finance offices to the central record system. Visitors can request temporary access from reception after showing a valid identity document. Network equipment in each building connects to the data centre through fibre optic cables. The support team publishes service notices before planned interruptions whenever the schedule is known. Emergency repairs may occur outside the regular maintenance window to restore essential connectivity."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "type": "factual",
+      "text": "How many books may an undergraduate borrow?",
+      "evidence": [
+        [
+          {
+            "doc_id": "library",
+            "start": 62,
+            "end": 124,
+            "text": "Undergraduate students may borrow six books for fourteen days."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "factual",
+      "text": "Where is the quiet reading room?",
+      "evidence": [
+        [
+          {
+            "doc_id": "library",
+            "start": 277,
+            "end": 353,
+            "text": "The quiet reading room is on the second floor beside the history collection."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "factual",
+      "text": "Can a student take reference books home overnight?",
+      "evidence": [
+        [
+          {
+            "doc_id": "library",
+            "start": 201,
+            "end": 276,
+            "text": "Reference books remain inside the library and cannot be borrowed overnight."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "factual",
+      "text": "What current was used to charge each battery?",
+      "evidence": [
+        [
+          {
+            "doc_id": "battery",
+            "start": 82,
+            "end": 144,
+            "text": "Each battery was charged at a constant current of two amperes."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "factual",
+      "text": "At what voltage did discharge stop?",
+      "evidence": [
+        [
+          {
+            "doc_id": "battery",
+            "start": 228,
+            "end": 300,
+            "text": "Researchers stopped discharge when the cell voltage reached three volts."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "factual",
+      "text": "How often was the voltage recorded?",
+      "evidence": [
+        [
+          {
+            "doc_id": "battery",
+            "start": 301,
+            "end": 374,
+            "text": "The team recorded the voltage every ten seconds using a calibrated meter."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "factual",
+      "text": "What disinfection method does the plant use?",
+      "evidence": [
+        [
+          {
+            "doc_id": "water",
+            "start": 226,
+            "end": 305,
+            "text": "The final disinfection stage uses ultraviolet light instead of adding chlorine."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "factual",
+      "text": "When are the sand filters inspected?",
+      "evidence": [
+        [
+          {
+            "doc_id": "water",
+            "start": 157,
+            "end": 225,
+            "text": "The sand filters are inspected every Monday by the maintenance team."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "factual",
+      "text": "What happens before water enters the sand filters?",
+      "evidence": [
+        [
+          {
+            "doc_id": "water",
+            "start": 75,
+            "end": 156,
+            "text": "Coagulation removes suspended particles before the water enters the sand filters."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "factual",
+      "text": "When does the first train leave the coastal terminal?",
+      "evidence": [
+        [
+          {
+            "doc_id": "rail",
+            "start": 82,
+            "end": 155,
+            "text": "The first train leaves the coastal terminal at six thirty in the morning."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "factual",
+      "text": "Which carriage permits bicycles?",
+      "evidence": [
+        [
+          {
+            "doc_id": "rail",
+            "start": 254,
+            "end": 326,
+            "text": "Bicycles are allowed only in the rear carriage during off peak services."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "factual",
+      "text": "How early must a reserved ticket be cancelled for a refund?",
+      "evidence": [
+        [
+          {
+            "doc_id": "rail",
+            "start": 156,
+            "end": 253,
+            "text": "Passengers must cancel reserved tickets at least four hours before departure to receive a refund."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "factual",
+      "text": "When are vegetable beds watered?",
+      "evidence": [
+        [
+          {
+            "doc_id": "garden",
+            "start": 86,
+            "end": 161,
+            "text": "The irrigation controller waters the vegetable beds at five in the morning."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "factual",
+      "text": "What is the rainwater tank capacity?",
+      "evidence": [
+        [
+          {
+            "doc_id": "garden",
+            "start": 238,
+            "end": 317,
+            "text": "Rainwater is stored in a covered tank with a capacity of three thousand litres."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "factual",
+      "text": "When do volunteers measure plant height?",
+      "evidence": [
+        [
+          {
+            "doc_id": "garden",
+            "start": 408,
+            "end": 483,
+            "text": "Volunteers record plant height every Friday using the same measuring scale."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "factual",
+      "text": "How long does a guest wireless password remain valid?",
+      "evidence": [
+        [
+          {
+            "doc_id": "network",
+            "start": 82,
+            "end": 138,
+            "text": "Guest wireless passwords expire after twenty four hours."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "factual",
+      "text": "When is scheduled network maintenance?",
+      "evidence": [
+        [
+          {
+            "doc_id": "network",
+            "start": 139,
+            "end": 233,
+            "text": "The network team performs scheduled maintenance on Sunday between two and four in the morning."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "factual",
+      "text": "What account is needed for the research computing cluster?",
+      "evidence": [
+        [
+          {
+            "doc_id": "network",
+            "start": 234,
+            "end": 318,
+            "text": "Students must use their university account to access the research computing cluster."
+          }
+        ]
+      ]
+    }
+  ]
+}
