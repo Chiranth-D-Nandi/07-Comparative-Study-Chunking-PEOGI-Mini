@@ -1,0 +1,253 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Controlled Comparison of Chunking Strategies and Embedding Models in Retrieval-Augmented Generation Under Equal Context Budgets}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Aishwarya A}
+\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML), PES2UG24AM001} \\
+\textit{PES University}\\
+Bengaluru, India \\
+aishwaryaa0591@gmail.com}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Chiranth D Nandi}
+\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML), PES2UG24AM048} \\
+\textit{PES University}\\
+Bengaluru, India \\
+chiranth.nandi@gmail.com \\
+ORCID: 0009-0006-4017-3397}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Jashruth K A}
+\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML), PES2UG24AM069} \\
+\textit{PES University}\\
+Bengaluru, India \\
+jash.wins15@gmail.com}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} K C Nandan}
+\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML), PES2UG24AM072} \\
+\textit{PES University}\\
+Bengaluru, India \\
+nandankalavi@gmail.com}
+\and
+\IEEEauthorblockN{5\textsuperscript{th} Dr. Arti Arya}
+\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML) (Guide)} \\
+\textit{PES University}\\
+Bengaluru, India \\
+ORCID: 0000-0002-4470-0311}
+}
+
+\maketitle
+
+\begin{abstract}
+Comparative evaluations of chunking strategies in Retrieval-Augmented Generation (RAG) frequently fix the number of retrieved chunks (top-k) across configurations of varying chunk sizes. At top-k, larger chunks expose substantially more context tokens than smaller chunks, confounding chunk quality with retrieved text volume. We present a controlled empirical study across 200 answerable questions from 12 SQuAD v1.1 Wikipedia articles, evaluating seven chunking configurations (fixed-64, fixed-128, fixed-128 with 16-unit overlap, sentence-64, sentence-128, semantic-64, and semantic-128) and three dense embedding models (all-MiniLM-L6-v2, bge-small-en-v1.5, and e5-small-v2) across nine selection settings (37,800 total query-protocol observations). Using a shared cl100k\_base context-token counter and unique source-token evidence identities, we compare fixed-k selection against equal-budget selection with prefix clipping and whole-chunk stopping. In the primary comparison between fixed-64 and fixed-128, the point-estimate ranking reverses between top-3 and a 256-token cap in all three models: fixed-128 leads at top-3 by 3.50 to 5.73 percentage points (consuming 421.2 to 426.2 context tokens versus 213.5 to 215.5 for fixed-64), whereas fixed-64 leads at a 256-token budget by 5.01 to 8.90 percentage points (both consuming 255.9 tokens). The paired difference-in-differences protocol shift toward smaller chunks ranges from +10.73 to +12.40 percentage points with 95\% article-cluster bootstrap intervals excluding zero in all three models. These results demonstrate that evaluation protocol choice materially alters chunking conclusions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Retrieval-Augmented Generation, text chunking, dense embeddings, context budget, evaluation protocol, evidence recall
+\end{IEEEkeywords}
+
+\section{Introduction}
+Retrieval-Augmented Generation (RAG) systems segment source documents into discrete chunks, encode them into dense vector representations, and retrieve the highest-scoring chunks to ground downstream generation. Because chunking determines both the semantic coherence of indexed units and the granularity of retrieval, selecting an appropriate chunking strategy and embedding model is a central design decision \cite{b1,b2}.
+
+A pervasive methodological confound in comparative chunking evaluations is holding the number of retrieved chunks $k$ constant (top-$k$) while varying chunk size. At top-3, three 128-unit chunks expose roughly twice as much text as three 64-unit chunks. Any observed recall advantage for larger chunks under fixed-$k$ may therefore reflect greater context volume rather than superior retrieval precision or boundary alignment.
+
+To isolate this confound, we formulate and test three predeclared hypotheses in a controlled retrieval benchmark:
+\begin{itemize}
+\item \textbf{H1:} A larger-chunk advantage observed under fixed top-$k$ decreases or reverses under equal-budget selection.
+\item \textbf{H2:} Relative chunker rankings depend on the retrieval embedding model even when context budgets are equalized.
+\item \textbf{H3:} Chunk overlap introduces duplicated context that consumes shared token budget, potentially reducing its net recall benefit under fixed allowances.
+\end{itemize}
+
+Our contributions are: (1) an open, auditable evaluation framework (\textit{RAG Budget Lab}) that decouples ranking from selection and scores retrieval on unique source-token identities; (2) a controlled 37,800-observation study across three dense encoders, seven chunkers, and nine selection policies; and (3) empirical evidence of a consistent ranking reversal between top-3 and a 256-token cap across all evaluated models.
+
+\section{Related Work and Scope}
+Prior work has examined token-level retrieval evaluation across chunking strategies \cite{b1} and questioned whether the computational overhead of semantic chunking yields consistent gains over fixed-size segmentation \cite{b2}. Standard extractive benchmarks such as SQuAD \cite{b3} provide character-level answer offsets that serve as answer-location proxies for retrieval evaluation.
+
+Dense retrieval models differ in their training objectives and prompt formatting requirements, including query-only instruction prefixes in BGE \cite{b5} and asymmetric query/passage prefixes in E5 \cite{b6}, alongside general-purpose sentence encoders such as MiniLM \cite{b4}. Rather than proposing a new chunker, this study isolates the effect of the \emph{selection protocol} (fixed-$k$ versus equal context-token budgets) while holding the corpus, query set, source evidence definitions, and exhaustive cosine-similarity search fixed.
+
+\section{Methodology and Experimental Design}
+Fig.~\ref{fig:pipeline} summarizes the end-to-end experimental pipeline implemented in the study.
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=0.96\textwidth]{figures/fig1_pipeline_architecture.png}}
+\caption{Experimental pipeline of RAG Budget Lab. Each model--chunker pair is ranked once per query, and all nine selection policies are applied to the identical ranking before scoring on unique source-token identities.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Dataset and Evidence Representation}
+We evaluate on a deterministic subset of SQuAD v1.1 \cite{b3} comprising 12 Wikipedia articles (preserved with all distractor paragraphs intact) and 200 answerable questions (dataset SHA-256: \texttt{3e2ff5d0...fd6bf}). Answer character spans are mapped to a shared lexical source tokenization consisting of words and individual punctuation marks. Each source token is uniquely identified by $(\text{doc\_id}, i)$, where $i$ is its token index.
+
+Because SQuAD provides answer-location proxies rather than exhaustive supporting-passage annotations, a source token is marked relevant if it intersects an annotated answer span. Retrieval recovers a token only when its entire span is contained in the selected context, preventing partial-word clipping from inflating recall. When a question has multiple alternative answer spans, each alternative group is scored independently and the highest-recall group is reported.
+
+\subsection{Chunking Strategies}
+All seven chunkers operate on the same shared lexical source units to ensure comparable nominal sizes across models:
+\begin{itemize}
+\item \textbf{Fixed (\texttt{fixed-64}, \texttt{fixed-128}, \texttt{fixed-128-overlap16}):} Sliding windows of 64 or 128 source units with 0 or 16 units of overlap.
+\item \textbf{Sentence-aligned (\texttt{sentence-64}, \texttt{sentence-128}):} Packs complete sentences up to the target unit limit (64 or 128), falling back to hard unit limits only when a single sentence exceeds the target size.
+\item \textbf{Semantic (\texttt{semantic-64}, \texttt{semantic-128}):} Segments at sentence boundaries where adjacent sentence cosine similarity falls below a predeclared threshold ($\tau = 0.50$) using a fixed segmentation encoder (\texttt{all-MiniLM-L6-v2}), preferring the earliest breakpoint after half the target size and enforcing the maximum size.
+\end{itemize}
+Across the 12 articles, these configurations produce 1,282 (\texttt{fixed-64}), 643 (\texttt{fixed-128}), 734 (\texttt{fixed-128-overlap16}), 1,658 (\texttt{sentence-64}), 752 (\texttt{sentence-128}), 1,550 (\texttt{semantic-64}), and 880 (\texttt{semantic-128}) indexed chunks.
+
+\subsection{Embedding Models and Ranking}
+We evaluate three CPU-executed dense encoders with $L_2$-normalized embeddings and exhaustive cosine similarity:
+\begin{enumerate}
+\item \texttt{sentence-transformers/all-MiniLM-L6-v2} \cite{b4} (no prefixes).
+\item \texttt{BAAI/bge-small-en-v1.5} \cite{b5} (query prefix: ``Represent this sentence for searching relevant passages: '').
+\item \texttt{intfloat/e5-small-v2} \cite{b6} (query prefix: ``query: '', document prefix: ``passage: '').
+\end{enumerate}
+All chunk sizes remain within the input token windows of all three encoders, and inputs exceeding model windows fail explicitly rather than silently truncating. For each of the $3 \times 7 = 21$ model--chunker pairs and 200 queries, chunks are ranked once by descending cosine similarity with deterministic tie-breaking by chunk identifier.
+
+\subsection{Selection Policies and Shared Token Budget}
+Actual context usage is measured using the \texttt{cl100k\_base} tokenizer on concatenated selected chunk texts separated by two newlines (\texttt{\textbackslash n\textbackslash n}). Duplicated text from overlapping chunks consumes budget. Three policies are applied to the identical ranking:
+\begin{itemize}
+\item \textbf{\texttt{top\_k} ($k \in \{1, 3, 5\}$):} Selects the top $k$ whole chunks without a token cap.
+\item \textbf{\texttt{budget\_prefix} ($B \in \{128, 256, 512\}$, primary):} Appends ranked chunks while total context tokens $\le B$; for the first chunk that exceeds $B$, includes its longest fitting source-aligned prefix and stops.
+\item \textbf{\texttt{budget\_whole} ($B \in \{128, 256, 512\}$, sensitivity):} Stops before the first chunk that exceeds $B$, without clipping or skipping to lower-ranked chunks.
+\end{itemize}
+
+\subsection{Metrics and Statistical Audit}
+Primary outcomes are unique-source \textit{evidence recall} (recovered relevant tokens / annotated relevant tokens), annotation-relative \textit{evidence precision} (recovered relevant tokens / unique retrieved tokens), \textit{full evidence} (fraction of queries recovering an entire evidence group), \textit{context tokens}, and \textit{duplicate fraction} ($1 - \text{unique retrieved tokens} / \text{total retrieved tokens}$).
+
+Paired per-query recall differences $\Delta_q = R_q(A) - R_q(B)$ and Difference-in-Differences (DiD) protocol effects,
+\begin{equation}
+\text{DiD}_q = \bigl(R_q(A) - R_q(B)\bigr)_{\text{budget\_prefix}=256} - \bigl(R_q(A) - R_q(B)\bigr)_{\text{top\_k}=3},
+\label{eq:did}
+\end{equation}
+are aggregated with percentile 95\% confidence intervals (CIs) from 2,000 bootstrap resamples over the 12 source-article clusters (seed 42). All 37,800 observations and retrieval traces passed automated source-offset and budget-cap audits, and all 13 unit/integration tests passed.
+
+\section{Results and Analysis}
+
+\subsection{Context Volume Versus Evidence Recall}
+Fig.~\ref{fig:recall_context} plots evidence recall against mean retrieved context tokens across all 63 configurations per model. Under \texttt{top\_k}, larger chunks shift substantially to the right on the context-token axis: at \texttt{top\_k}=3, \texttt{fixed-128} consumes 421.2--426.2 tokens versus 213.5--215.5 tokens for \texttt{fixed-64}. Under \texttt{budget\_prefix}=256, all seven chunkers align tightly at 255.8--255.9 tokens, whereas \texttt{budget\_whole}=256 underfills the 256-token cap (143.5--148.2 tokens for 128-unit fixed chunks versus 211.9--212.6 tokens for \texttt{fixed-64}) because a second 128-unit chunk frequently exceeds $B=256$.
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=0.98\textwidth]{figures/fig2_recall_vs_context.png}}
+\caption{Unique-source evidence recall versus mean retrieved context tokens (\texttt{cl100k\_base}) across all three embedding models. Squares denote \texttt{top\_k} ($k \in \{1,3,5\}$), solid circles denote \texttt{budget\_prefix} ($B \in \{128,256,512\}$), and open circles denote \texttt{budget\_whole}.}
+\label{fig:recall_context}
+\end{figure*}
+
+\subsection{Primary Comparison: Ranking Reversal}
+Table~\ref{tab:primary} and Fig.~\ref{fig:reversal} present the predeclared primary comparison between \texttt{fixed-64} and \texttt{fixed-128}. In all three embedding models, the point-estimate ranking reverses between \texttt{top\_k}=3 and \texttt{budget\_prefix}=256:
+\begin{itemize}
+\item Under \texttt{top\_k}=3, \texttt{fixed-128} outperforms \texttt{fixed-64} by 4.84 percentage points (pp) on MiniLM, 3.50 pp on BGE-small, and 5.73 pp on E5-small.
+\item Under \texttt{budget\_prefix}=256, \texttt{fixed-64} outperforms \texttt{fixed-128} by +6.44 pp (95\% CI [+1.33, +11.41]) on MiniLM, +8.90 pp ([+2.89, +16.08]) on BGE-small, and +5.01 pp ([-1.52, +12.49]) on E5-small.
+\end{itemize}
+The paired DiD protocol shift \eqref{eq:did} toward \texttt{fixed-64} is +11.28 pp [+7.48, +14.15] for MiniLM, +12.40 pp [+6.63, +17.95] for BGE-small, and +10.73 pp [+5.84, +15.52] for E5-small, with all three 95\% cluster CIs excluding zero.
+
+\begin{table}[htbp]
+\caption{Primary Comparison: Fixed-64 vs. Fixed-128 Recall and Context}
+\begin{center}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Model} & \textbf{Protocol} & \textbf{R@64} & \textbf{R@128} & \textbf{Ctx 64} & \textbf{Ctx 128} & \textbf{$\Delta$ pp (95\% CI)} \\
+\midrule
+MiniLM-L6 & top\_k 3 & 0.724 & 0.773 & 213.5 & 421.2 & -4.84 [-11.21, +1.31] \\
+MiniLM-L6 & budget 256 & 0.738 & 0.674 & 255.9 & 255.9 & +6.44 [+1.33, +11.41] \\
+\midrule
+BGE-small & top\_k 3 & 0.735 & 0.770 & 215.5 & 424.6 & -3.50 [-8.49, +2.87] \\
+BGE-small & budget 256 & 0.753 & 0.664 & 255.9 & 255.9 & +8.90 [+2.89, +16.08] \\
+\midrule
+E5-small & top\_k 3 & 0.769 & 0.826 & 215.1 & 426.2 & -5.73 [-9.21, -0.27] \\
+E5-small & budget 256 & 0.779 & 0.729 & 255.9 & 255.9 & +5.01 [-1.52, +12.49] \\
+\bottomrule
+\end{tabular}
+\label{tab:primary}
+\end{center}
+\end{table}
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=0.96\textwidth]{figures/fig3_ranking_reversal.png}}
+\caption{Primary comparison of \texttt{fixed-64} versus \texttt{fixed-128}. (a) Evidence recall reverses direction between \texttt{top\_k}=3 and \texttt{budget\_prefix}=256 in all three models. (b) Paired per-query recall differences and Difference-in-Differences (DiD) protocol shifts with 95\% article-cluster bootstrap confidence intervals.}
+\label{fig:reversal}
+\end{figure*}
+
+\subsection{Comparison Across All Seven Chunkers and Models}
+Table~\ref{tab:all_chunkers} and Fig.~\ref{fig:all_chunkers} compare all seven chunkers at \texttt{top\_k}=3 and \texttt{budget\_prefix}=256. Sentence-aligned and semantic chunkers consistently achieve strong recall, and model choice shifts relative rankings (supporting H2). At \texttt{budget\_prefix}=256, \texttt{sentence-64} achieves the highest recall on MiniLM (0.800) and BGE-small (0.829), while on E5-small both \texttt{sentence-64} and \texttt{semantic-128} reach 0.870. Conversely, under \texttt{top\_k}=3, larger-unit chunkers dominate: \texttt{fixed-128-overlap16} leads on MiniLM (0.791), \texttt{sentence-128} leads on BGE-small (0.810), and \texttt{semantic-128} leads on E5-small (0.915).
+
+\begin{table}[htbp]
+\caption{All Seven Chunkers: Recall (R), Precision (P), and Context (C) at top\_k=3 and budget\_prefix=256}
+\begin{center}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{llcccccc}
+\toprule
+& & \multicolumn{3}{c}{\textbf{top\_k = 3}} & \multicolumn{3}{c}{\textbf{budget\_prefix = 256}} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+\textbf{Model} & \textbf{Chunker} & \textbf{R} & \textbf{P} & \textbf{C} & \textbf{R} & \textbf{P} & \textbf{C} \\
+\midrule
+MiniLM & fixed-64 & 0.724 & 0.0142 & 213.5 & 0.738 & 0.0121 & 255.9 \\
+MiniLM & fixed-128 & 0.773 & 0.0074 & 421.2 & 0.674 & 0.0105 & 255.9 \\
+MiniLM & fixed-128-ov16 & \textbf{0.791} & 0.0081 & 424.7 & 0.723 & 0.0121 & 255.8 \\
+MiniLM & sentence-64 & 0.763 & 0.0187 & 163.9 & \textbf{0.800} & 0.0126 & 255.8 \\
+MiniLM & sentence-128 & 0.775 & 0.0083 & 362.1 & 0.760 & 0.0115 & 255.8 \\
+MiniLM & semantic-64 & 0.735 & 0.0173 & 176.5 & 0.757 & 0.0123 & 255.8 \\
+MiniLM & semantic-128 & 0.758 & 0.0103 & 315.0 & 0.728 & 0.0118 & 255.8 \\
+\midrule
+BGE & fixed-64 & 0.735 & 0.0135 & 215.5 & 0.753 & 0.0118 & 255.9 \\
+BGE & fixed-128 & 0.770 & 0.0076 & 424.6 & 0.664 & 0.0109 & 255.9 \\
+BGE & fixed-128-ov16 & 0.755 & 0.0072 & 425.1 & 0.652 & 0.0103 & 255.8 \\
+BGE & sentence-64 & 0.764 & 0.0186 & 171.8 & \textbf{0.829} & 0.0131 & 255.8 \\
+BGE & sentence-128 & \textbf{0.810} & 0.0089 & 372.0 & 0.761 & 0.0122 & 255.8 \\
+BGE & semantic-64 & 0.772 & 0.0177 & 182.0 & 0.797 & 0.0131 & 255.8 \\
+BGE & semantic-128 & 0.781 & 0.0108 & 313.3 & 0.756 & 0.0126 & 255.8 \\
+\midrule
+E5 & fixed-64 & 0.769 & 0.0141 & 215.1 & 0.779 & 0.0119 & 255.9 \\
+E5 & fixed-128 & 0.826 & 0.0079 & 426.2 & 0.729 & 0.0113 & 255.9 \\
+E5 & fixed-128-ov16 & 0.832 & 0.0078 & 424.8 & 0.741 & 0.0115 & 255.9 \\
+E5 & sentence-64 & 0.850 & 0.0201 & 170.7 & \textbf{0.870} & 0.0138 & 255.8 \\
+E5 & sentence-128 & 0.895 & 0.0103 & 371.7 & 0.860 & 0.0137 & 255.8 \\
+E5 & semantic-64 & 0.835 & 0.0194 & 182.4 & 0.860 & 0.0139 & 255.8 \\
+E5 & semantic-128 & \textbf{0.915} & 0.0120 & 321.4 & \textbf{0.870} & 0.0139 & 255.8 \\
+\bottomrule
+\end{tabular}
+\label{tab:all_chunkers}
+\end{center}
+\end{table}
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=0.98\textwidth]{figures/fig4_all_chunkers_comparison.png}}
+\caption{Evidence recall across all seven chunkers and three embedding models under \texttt{top\_k}=3, \texttt{budget\_prefix}=256, and \texttt{budget\_whole}=256.}
+\label{fig:all_chunkers}
+\end{figure*}
+
+\subsection{Effect of Overlap and Context Duplication}
+Fig.~\ref{fig:overlap} examines H3 by comparing \texttt{fixed-128-overlap16} against \texttt{fixed-128}. Overlap increases context duplication up to 2.84--3.27\% at \texttt{top\_k}=5 and 1.00--1.32\% at \texttt{budget\_prefix}=256. Its recall effect is model-dependent: at \texttt{budget\_prefix}=256, overlap improves recall on MiniLM (+4.87 pp) and E5-small (+1.23 pp) but reduces recall on BGE-small (-1.21 pp).
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=0.96\textwidth]{figures/fig5_overlap_duplication.png}}
+\caption{Impact of 16-unit overlap in \texttt{fixed-128-overlap16}. (a) Duplicate context fraction across protocols. (b) Paired recall difference relative to non-overlapping \texttt{fixed-128} at \texttt{top\_k}=3 and \texttt{budget\_prefix}=256.}
+\label{fig:overlap}
+\end{figure*}
+
+\section{Limitations and Validation}
+Several boundaries govern interpretation of these findings:
+\begin{itemize}
+\item \textbf{Answer-location proxy:} SQuAD crowdworker spans mark answer locations rather than exhaustive supporting evidence; precision is therefore annotation-relative.
+\item \textbf{Corpus and task scope:} All 12 articles are Wikipedia prose and evaluation covers retrieval only, without downstream LLM answer generation.
+\item \textbf{Cluster sample size:} Bootstrap intervals resample 12 article clusters and are exploratory and unadjusted for multiple comparisons.
+\item \textbf{Recovered timing diagnostics:} The study run required recovery after interruptions (reusing completed vector indexes for 19,800 prior observations, which reproduced identically across all nine quality/context metrics). Indexing times include a wall-clock outlier (1,953.3\,s for E5-small / \texttt{fixed-128-overlap16} versus a 44.6\,s median) and serve as diagnostics rather than controlled speed benchmarks.
+\end{itemize}
+
+\section{Conclusion}
+Controlling retrieved context volume fundamentally alters comparative chunking conclusions. Across 37,800 observations on SQuAD v1.1, evaluating at \texttt{top\_k}=3 favors 128-unit fixed chunks because they expose nearly double the context tokens of 64-unit chunks. When constrained to an equal 256-token budget (\texttt{budget\_prefix}), 64-unit fixed chunks outperform 128-unit fixed chunks across all three embedding models, yielding a paired Difference-in-Differences shift of +10.73 to +12.40 percentage points. Future RAG benchmarks should report token-budget-controlled retrieval alongside fixed-$k$ baselines and validate findings on multi-domain, human-annotated supporting-passage corpora with end-to-end generation.
+
+\begin{thebibliography}{00}
+\bibitem{b1} Chroma Research, ``Evaluating Chunking Strategies for Retrieval,'' Technical Report, 2024. [Online]. Available: https://www.trychroma.com/research/evaluating-chunking
+\bibitem{b2} R. Qu, R. Tu, and F. Bao, ``Is Semantic Chunking Worth the Computational Cost?,'' in \textit{Findings of the Association for Computational Linguistics: NAACL 2025}, pp. 2155--2177, 2025.
+\bibitem{b3} P. Rajpurkar, J. Zhang, K. Lopyrev, and P. Liang, ``SQuAD: 100,000+ Questions for Machine Comprehension of Text,'' in \textit{Proc. EMNLP}, pp. 2383--2392, 2016.
+\bibitem{b4} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks,'' in \textit{Proc. EMNLP-IJCNLP}, pp. 3982--3992, 2019.
+\bibitem{b5} S. Xiao, Z. Liu, P. Zhang, and N. Muennighoff, ``C-Pack: Packaged Resources To Advance General Chinese Embedding,'' arXiv:2309.07597, 2023.
+\bibitem{b6} L. Wang et al., ``Text Embeddings by Weakly-Supervised Contrastive Pre-training,'' arXiv:2212.03533, 2022.
+\end{thebibliography}
+
+\end{document}
