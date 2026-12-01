@@ -10,6 +10,13 @@
 \usepackage{booktabs}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
 \begin{document}
 
 \title{Controlled Comparison of Chunking Strategies and Embedding Models in Retrieval-Augmented Generation Under Equal Context Budgets}
@@ -26,7 +33,7 @@ aishwaryaa0591@gmail.com}
 Bengaluru, India \\
 chiranth.nandi@gmail.com \\
 ORCID: 0009-0006-4017-3397}
-\and
+\linebreakand
 \IEEEauthorblockN{3\textsuperscript{rd} Jashruth K A}
 \IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML), PES2UG24AM069} \\
 \textit{PES University}\\
@@ -38,7 +45,7 @@ jash.wins15@gmail.com}
 \textit{PES University}\\
 Bengaluru, India \\
 nandankalavi@gmail.com}
-\and
+\linebreakand
 \IEEEauthorblockN{5\textsuperscript{th} Dr. Arti Arya}
 \IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML) (Guide)} \\
 \textit{PES University}\\
