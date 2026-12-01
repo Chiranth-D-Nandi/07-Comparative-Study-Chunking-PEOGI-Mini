@@ -1,0 +1,19 @@
+{
+  "dataset": "data/demo.json",
+  "budget_tokenizer": "lexical",
+  "seed": 42,
+  "timing_repeats": 3,
+  "bootstrap_samples": 1000,
+  "save_traces": true,
+  "embeddings": [{"name": "tfidf"}],
+  "segmentation_embedding": {"name": "tfidf"},
+  "chunkers": [
+    {"id": "fixed-32", "strategy": "fixed", "size": 32, "overlap": 0},
+    {"id": "fixed-96", "strategy": "fixed", "size": 96, "overlap": 0},
+    {"id": "fixed-96-overlap16", "strategy": "fixed", "size": 96, "overlap": 16},
+    {"id": "sentence-96", "strategy": "sentence", "size": 96, "overlap": 0},
+    {"id": "semantic-96", "strategy": "semantic", "size": 96, "overlap": 0, "threshold": 0.5}
+  ],
+  "top_k": [1, 3, 5],
+  "budgets": [64, 128, 256]
+}

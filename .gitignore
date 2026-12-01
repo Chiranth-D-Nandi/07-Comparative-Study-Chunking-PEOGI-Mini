@@ -1,0 +1,10 @@
+.venv/
+.cache/
+__pycache__/
+*.pyc
+*.egg-info/
+data/raw/
+results/*/
+!results/study-recovered/
+!.gitkeep
+.review-ppt-inspect/
