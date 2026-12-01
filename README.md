@@ -1,30 +1,9 @@
 # RAG Budget Lab
 
 **Course:** Prompt Engineering  
-**Project:** Comparative Analysis of Chunking Strategies and Embedding Models on RAG Retrieval
-
-## Run from the shared ZIP
-
-1. Extract the ZIP into a folder. Open PowerShell in the extracted folder containing `run.py`. Use Python 3.11 or later.
-2. To view the completed study immediately, open `results/study-recovered/report.html` in a browser.
-3. To try the demo, run these commands from the extracted folder. The demo runs with Python's standard library.
-
-```powershell
-python run.py run --config configs/demo.json --output results/my-demo
-Invoke-Item .\results\my-demo\report.html
-```
-
-4. To reproduce the full study with the included SQuAD subset and pinned model revisions, create a virtual environment and run:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.\.venv\Scripts\python.exe run.py run --config results/study-recovered/replay-config.json --output results/my-study
-.\.venv\Scripts\python.exe tools/summarize_results.py results/my-study
-Invoke-Item .\results\my-study\report.html
-```
-
-The full study needs internet access for dependency installation and the initial model and tokenizer downloads. Use a fresh output folder on each run, such as `results/my-demo-2` or `results/my-study-2`.
+**Project:** Comparative Analysis of Chunking Strategies and Embedding Models on RAG Retrieval  
+**Authors:** Aishwarya A (`PES2UG24AM001`), Chiranth D Nandi (`PES2UG24AM048`), Jashruth K A (`PES2UG24AM069`), K C Nandan (`PES2UG24AM072`)  
+**Guide:** Dr. Arti Arya ([ORCID: 0000-0002-4470-0311](https://orcid.org/0000-0002-4470-0311))
 
 ## Research question
 
